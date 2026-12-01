@@ -60,8 +60,17 @@ def ensure_public(url: str) -> None:
     port = parts.port or (443 if parts.scheme == "https" else 80)
     if not host:
         raise RequestRejected(f"bad URL: {url}")
-    if host == "localhost" or _is_private_address(host):
+    if host == "localhost":
         raise RequestRejected("refusing to fetch a URL that points at a private or loopback address")
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        pass  # a hostname: its addresses are checked below, after resolution
+    else:
+        if _is_private_address(host):
+            raise RequestRejected(
+                "refusing to fetch a URL that points at a private or loopback address"
+            )
     try:
         infos = socket.getaddrinfo(host, port, proto=socket.IPPROTO_TCP)
     except OSError as exc:

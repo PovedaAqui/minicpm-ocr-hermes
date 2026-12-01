@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import socket
+
 import pytest
 
 from minicpm_ocr.core import sources
@@ -117,3 +119,46 @@ def test_ensure_public_rejects_bad_urls(monkeypatch):
     monkeypatch.setattr(sources.socket, "getaddrinfo", no_dns)
     with pytest.raises(RequestRejected):
         sources.ensure_public("https://unresolvable.invalid/x.png")
+
+
+def _answers(*ips):
+    def fake(host, port, **kwargs):
+        return [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", (ip, port)) for ip in ips]
+
+    return fake
+
+
+def test_public_hostname_reaches_dns_and_is_allowed(monkeypatch):
+    """Regression: a domain name was rejected as if it were a private IP literal."""
+    calls = {}
+
+    def fake(host, port, **kwargs):
+        calls["host"] = host
+        return [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("93.184.216.34", port))]
+
+    monkeypatch.setattr(sources.socket, "getaddrinfo", fake)
+    sources.ensure_public("https://example.com/doc/page.png")
+    assert calls["host"] == "example.com"
+
+
+def test_hostname_resolving_to_a_private_address_is_refused(monkeypatch):
+    monkeypatch.setattr(sources.socket, "getaddrinfo", _answers("192.168.1.50"))
+    with pytest.raises(RequestRejected) as exc:
+        sources.ensure_public("https://rebind.example.net/x.png")
+    assert "192.168.1.50" in str(exc.value)
+
+
+def test_hostname_with_mixed_public_and_private_answers_is_refused(monkeypatch):
+    monkeypatch.setattr(sources.socket, "getaddrinfo", _answers("93.184.216.34", "10.0.0.9"))
+    with pytest.raises(RequestRejected):
+        sources.ensure_public("https://mixed.example.net/x.png")
+
+
+def test_ip_literal_private_host_never_reaches_dns(monkeypatch):
+    def fail(*args, **kwargs):
+        raise AssertionError("getaddrinfo must not be called for a private IP literal")
+
+    monkeypatch.setattr(sources.socket, "getaddrinfo", fail)
+    with pytest.raises(RequestRejected):
+        sources.ensure_public("https://169.254.169.254/latest/meta-data")
+
