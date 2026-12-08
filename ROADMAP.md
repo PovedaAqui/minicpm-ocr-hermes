@@ -31,6 +31,16 @@ images and PDFs return the same per-region blocks and statuses as the hosted API
 (`/v1/rm/score`) is wired, settings read through the keyed `ctx.get_config(key, default)` contract, and the
 llama.cpp + SDK stack is hardware-verified on an RTX 4070. 136 tests, ruff clean, validation 15/15.
 
+### 0.6.1 — release gate · done (8 Dec 2026)
+
+Two 0.6.0 fixes had been sitting on `master` unreleased, with the catalog still pinned to the commit
+before them, so no installed copy could see either. `ensure_public()` ran the IP-literal check on the
+hostname, and `_is_private_address()` treats anything unparseable as private, so every domain URL was
+refused before DNS was consulted; literals are checked as literals now and hostnames are judged by their
+resolved addresses, with regression tests for a public host, a private answer, mixed answers and a literal
+that skips DNS. The ModelBest key is read from the profile rather than the environment, and `job_timeout`
+is a setting. 144 tests, ruff clean.
+
 ### 0.7.0 — extraction and command line · 8 Nov
 
 - `ocr_extract(source, fields)`: field-level key-information extraction with per-field confidence and ranked

@@ -40,10 +40,10 @@ region → accept, or hand it to a human.
 
 ## Status
 
-`0.6.0` — four tools are wired (`ocr_read`, `ocr_job`, `ocr_queue`, `ocr_verify`) and three deployment
+`0.6.1` — four tools are wired (`ocr_read`, `ocr_job`, `ocr_queue`, `ocr_verify`) and three deployment
 surfaces are supported: the hosted ModelBest `document-parse` API, a local **document service** with the
 full layout pipeline (official Docker image or the SDK Web Demo backend), and a bare OpenAI-compatible
-chat server (llama.cpp, vLLM, SGLang, Ollama) for page-level text. 136 tests, ruff clean,
+chat server (llama.cpp, vLLM, SGLang, Ollama) for page-level text. 144 tests, ruff clean,
 `hermes plugins validate` 15/15.
 
 `ocr_extract` is the next tool; the review loop ships without it because extraction is optional and the
