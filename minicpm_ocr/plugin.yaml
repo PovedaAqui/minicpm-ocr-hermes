@@ -4,7 +4,7 @@ manifest_version: 2
 api_version: 1
 description: >-
   Read documents with MiniCPM-OCR and know which regions to trust: per-region
-  confidence from MiniCPM-OCR Jev, automatic re-read of weak regions, and a
+  status from the parser, text-vs-image scoring with MiniCPM-OCR Jev, and a
   human review queue that survives the session.
 author: Luis Poveda
 license: MIT

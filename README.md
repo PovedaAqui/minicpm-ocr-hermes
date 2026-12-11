@@ -4,7 +4,8 @@
 
 A Hermes Agent plugin that turns [MiniCPM-OCR](https://github.com/OpenBMB/MiniCPM-OCR) into a toolset the
 agent can reason about: every region comes back with a status, every claim can be scored against the image
-it came from, and anything doubtful is re-read before it reaches the user.
+it came from, and anything doubtful goes back for a tighter re-read or to a human queue before it reaches
+the user.
 
 Not affiliated with OpenBMB. MIT.
 
@@ -413,9 +414,10 @@ report, contact the maintainer through the repository instead of filing a public
 
 ## Roadmap
 
-The short version: `ocr_extract` and the CLI next, then the re-read loop and per-document-type calibration,
-the MCP adapter and a published calibration table, a `1.0` with frozen tool schemas, and the MiniCPM5 OCR
-checkpoint absorbed as a model-id change when OpenBMB ships it. Full milestones, exit criteria and non-goals: [ROADMAP.md](ROADMAP.md).
+Next: `ocr_extract`, content from `ocr_job` and a command line (0.7.0); the crop-and-zoom re-read helper and
+per-document-type thresholds (0.8.0); an MCP adapter and a published calibration table (0.9.0); frozen tool
+schemas at `1.0`; and the MiniCPM5 OCR checkpoint absorbed as a model-id change when OpenBMB ships it. Released
+versions are in [CHANGELOG.md](CHANGELOG.md). Full milestones, exit criteria and non-goals: [ROADMAP.md](ROADMAP.md).
 
 ## Licence
 

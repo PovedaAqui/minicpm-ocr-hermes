@@ -1,9 +1,23 @@
 # Changelog
 
-Releases before 0.6.1 are described in [ROADMAP.md](ROADMAP.md#milestones); this file starts here so the
+Releases before 0.6.1 are summarised in [ROADMAP.md](ROADMAP.md#done); this file starts at 0.6.1 so the
 catalog pin and the code cannot drift apart unnoticed again.
 
+## Unreleased
+
+Documentation only; no code or schema change.
+
+- README: install by name and `hermes plugins update`, the host-path rule for Docker terminal backends,
+  the `ocr_job` progress-only contract, corrected test count (144) and coverage (98%), repaired
+  measurement table.
+- ROADMAP: completed work moved under *Done*, including the 13 Nov catalog listing; remaining milestones
+  renumbered (MCP adapter and calibration is now 0.9.0) and undated.
+- Manifest description no longer claims an automatic re-read of weak regions; that helper is planned for
+  0.8.0. The agent does the re-read today with `ocr_verify` and a tighter crop.
+
 ## 0.6.1 — 8 Dec 2026
+
+Catalog pin moved to this release on 11 Dec 2026.
 
 Patch release. Both fixes had been merged to `master` after 0.6.0 but never versioned, so the catalog kept
 pinning the earlier commit and every installed copy ran without them.
