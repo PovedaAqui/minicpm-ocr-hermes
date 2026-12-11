@@ -40,11 +40,15 @@ region → accept, or hand it to a human.
 
 ## Status
 
-`0.6.1` — four tools are wired (`ocr_read`, `ocr_job`, `ocr_queue`, `ocr_verify`) and three deployment
-surfaces are supported: the hosted ModelBest `document-parse` API, a local **document service** with the
-full layout pipeline (official Docker image or the SDK Web Demo backend), and a bare OpenAI-compatible
-chat server (llama.cpp, vLLM, SGLang, Ollama) for page-level text. 144 tests, ruff clean,
-`hermes plugins validate` 15/15.
+`0.6.1`, listed in the Hermes plugin catalog. Four tools are wired (`ocr_read`, `ocr_job`, `ocr_queue`,
+`ocr_verify`) and three deployment surfaces are supported:
+
+- the hosted ModelBest `document-parse` API;
+- a local **document service** with the full layout pipeline (official Docker image or the SDK Web Demo
+  backend);
+- a bare OpenAI-compatible chat server (llama.cpp, vLLM, SGLang, Ollama) for page-level text.
+
+144 tests, 98% line coverage, ruff clean, `hermes plugins validate` 15/15 in CI.
 
 `ocr_extract` is the next tool; the review loop ships without it because extraction is optional and the
 read/verify/queue path is the part that prevents a wrong number from being quoted.
@@ -52,18 +56,36 @@ read/verify/queue path is the part that prevents a wrong number from being quote
 ## Install
 
 ```bash
-# once listed in the Hermes plugin catalog
 hermes plugins install minicpm-ocr
+```
 
-# or from a clone, before it is listed
+Installed copies never self-update. To pick up a new catalog release:
+
+```bash
+hermes plugins update minicpm-ocr
+```
+
+To run an unreleased commit instead, copy the package from a clone:
+
+```bash
 cp -r minicpm_ocr ~/.hermes/plugins/minicpm-ocr
 hermes plugins enable minicpm-ocr
 ```
+
+If a public `https` URL is refused as "a private or loopback address", the installed copy predates 0.6.1;
+update it before debugging.
 
 The plugin lives in `minicpm_ocr/`; `plugin.yaml` sits there, which is why the catalog entry uses
 `subdir: minicpm_ocr`.
 
 Requires Hermes `>=0.22.0` and Python `>=3.10`. No third-party runtime dependencies.
+
+**Paths are read by the Hermes process, not the agent's shell.** With a `docker` (or any remote) terminal
+backend, a file the agent can see in its sandbox may not exist for the plugin: pass the host path. The
+container's home is mounted from a directory under `$HERMES_HOME/sandboxes/docker/`; with the default
+sandbox, `/root/scratch/page.png` inside the container is
+`$HERMES_HOME/sandboxes/docker/default/home/scratch/page.png` to the plugin (`/proc/self/mountinfo` in the
+container shows the exact mapping). A `no such file` error for a path that exists in the shell is this.
 
 ## Configure
 
@@ -119,8 +141,11 @@ rejects PDFs with a message that names the fix.
 
 ### `ocr_job(job_id, action="status"|"cancel")`
 
-Status of an asynchronous parse job: `pages_done` / `pages_total`, terminal state, page count. Works against
-the hosted API and a local document service.
+Status of an asynchronous parse job: `pages_done` / `pages_total`, terminal state, page count and
+`markdown_chars`. Works against the hosted API and a local document service.
+
+It reports progress, not content. Once a job reaches `Success`, call `ocr_read` on the same file with
+`wait=true` to get the Markdown and blocks.
 
 ### `ocr_verify(path, text, category="text"|"formula"|"table", threshold=0.6)`
 
@@ -283,10 +308,10 @@ Run on 2026-11-06: one RTX 4070 12 GB, one Ryzen 7 7800X3D (8C/16T), Python 3.12
 | Docker image (12 GB profile) | invoice, `upright: true` (CPU deskew) | **116 s** |
 | Docker image (12 GB profile) | 1-page PDF | **41 s** |
 | Docker OCR + local Jev | correct / reordered / Chinese | **0.9949 / 0.006 / 0.9427** |
-| Docker image, cold start to `/health` | **111 s** |
-| Docker image, 6-page PDF | **188 s**, job handle at the 180 s wait |
-| Docker image, 2 images concurrently | **55 s** warm |
-| Local Jev, 6 concurrent verifies | **1.0 s** total |
+| Docker image (12 GB profile) | cold start to `/health` | **111 s** |
+| Docker image (12 GB profile) | 6-page PDF | **188 s**, job handle at the 180 s wait |
+| Docker image (12 GB profile) | 2 images concurrently | **55 s** warm |
+| local Jev | 6 concurrent verifies | **1.0 s** total |
 
 The local document service was exercised through `ocr_read` → `ocr_job` → `ocr_queue`, and the SDK CLI
 wrote the same page/block JSON shape (`status`, `pages_done`, `pages_total`, `pages[]`, `markdown`) that the
@@ -298,7 +323,7 @@ Vendor figures (benchmarks, throughput) belong to the model cards and are intent
 ## Development
 
 ```bash
-python -m pytest                            # 136 tests, no network
+python -m pytest                            # 144 tests, no network
 coverage run -m pytest && coverage report -m # 98% line coverage
 ruff check .
 hermes plugins validate minicpm_ocr --install-deps  # catalog admission check
@@ -388,9 +413,9 @@ report, contact the maintainer through the repository instead of filing a public
 
 ## Roadmap
 
-The short version: `ocr_extract` and the CLI next, the demo build and catalog PR after that, the MCP adapter
-and a published calibration table, `1.0` installable by name, and the MiniCPM5 OCR checkpoint absorbed as a
-model-id change when OpenBMB ships it. Full milestones, exit criteria and non-goals: [ROADMAP.md](ROADMAP.md).
+The short version: `ocr_extract` and the CLI next, then the re-read loop and per-document-type calibration,
+the MCP adapter and a published calibration table, a `1.0` with frozen tool schemas, and the MiniCPM5 OCR
+checkpoint absorbed as a model-id change when OpenBMB ships it. Full milestones, exit criteria and non-goals: [ROADMAP.md](ROADMAP.md).
 
 ## Licence
 
